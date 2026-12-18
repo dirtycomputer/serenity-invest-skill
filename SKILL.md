@@ -1,10 +1,17 @@
 ---
 name: serenity-invest-skill
-description: Analyze high-growth industries with supply-chain bottleneck investing. Use to map value chains, score chokepoints, validate listed companies, and build research watchlists.
+description: >-
+  Conduct supply-chain bottleneck investment research for high-growth themes.
+  Use when mapping industry value chains as DAGs, scoring upstream chokepoints,
+  identifying non-obvious listed suppliers, validating company exposure with
+  primary evidence, or building research watchlists with disconfirmation signals.
 license: MIT
-compatibility: Agent Skills compatible. Designed for Claude Code and OpenAI Codex. Framework use is offline; current market/company facts require web or market-data tools.
+compatibility: >-
+  Agent Skills compatible (Claude Code, OpenAI Codex, Antigravity). Core workflow
+  and Python scoring scripts run offline with the standard library only; current
+  prices, filings, holdings, and news require web or market-data tools.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   maintainer: "xiaowei"
   domain: "investment-research"
 ---
@@ -13,238 +20,170 @@ metadata:
 
 ## Purpose
 
-Use this skill to perform **supply-chain bottleneck investment research**. The goal is not to chase the hottest end market, but to work backward from an explosive demand trend and identify the upstream nodes that are hardest to expand, easiest to underprice, and most likely to become chokepoints when the thesis becomes real.
+Perform **supply-chain bottleneck investment research**: start from an explosive demand trend, work backward through the supply chain to find upstream nodes with low supply elasticity, map those chokepoints to listed companies, verify real financial exposure, and produce an evidence-graded research watchlist with disconfirmation signals.
 
-This skill helps the agent produce:
+Always frame outputs as **research screens and candidates**, never personalized financial advice, price targets, or buy/sell calls.
 
-- Industry supply-chain maps.
-- Chokepoint rankings.
-- Company watchlists mapped to bottleneck nodes.
-- Evidence checklists and confidence ratings.
-- Risk flags, disconfirmation signals, and follow-up data requests.
+## Language & Posture
 
-The skill must **not** present outputs as guaranteed returns or personalized investment advice. It should frame results as research candidates and explicitly state uncertainty.
+- Write analysis outputs in the **same language as the user's request** while preserving exact company names, tickers, exchange codes, and primary-source terminology.
+- Separate **verified facts**, **analytical inference**, and **open questions**.
+- When current prices, valuations, filings, orders, policy, or disclosed holdings matter, verify with fresh sources first; if live data tools are unavailable, state clearly what remains unverified.
 
 ## When to Use
 
-Activate this skill when the user asks about any of the following:
+Activate when the user asks for:
 
-- "Serenity" investment style, chokepoint investing, bottleneck investing, hidden supply-chain winners, picks-and-shovels investing, or upstream constraints.
-- Which industries or stocks benefit if a demand theme explodes.
-- Mapping an industry from downstream demand to upstream materials, equipment, infrastructure, or certification bottlenecks.
-- Screening companies under constraints such as market, price, exchange, sector, liquidity, or board listing.
-- Comparing a public figure's or fund's disclosed/rumored holdings against a bottleneck-investing framework.
-- Building a repeatable research process for AI, robotics, GLP-1, batteries, grid equipment, low-altitude economy, defense, space, synthetic biology, or similar high-growth themes.
+- "Serenity" style, chokepoint, bottleneck, picks-and-shovels, or hidden upstream supply-chain investment research.
+- Industries or listed companies that benefit if a demand theme (e.g., AI infrastructure, robotics, GLP-1, grid equipment, defense, space, batteries, synthetic biology) scales rapidly.
+- Mapping downstream demand backward to scarce materials, equipment, testing, certification, or infrastructure constraints.
+- Screening companies under market, board, liquidity, or exposure constraints, or auditing a disclosed/rumored holding list against a bottleneck thesis.
 
-Do **not** use this skill for:
+Do **not** use for:
 
-- Day-trading signals, technical-analysis-only requests, or price-prediction requests without business fundamentals.
-- Personalized portfolio allocation, tax advice, legal advice, or suitability analysis.
-- Insider-information requests or attempts to trade on non-public material information.
-- Claims that require current facts unless fresh sources are available and cited.
+- Day-trading signals, technical-analysis-only requests, or short-term price predictions.
+- Personalized portfolio allocation, suitability, tax, or legal advice.
+- Non-public / insider information requests.
 
 ## Core Thesis
 
-Serenity-style research asks seven questions in order:
+Answer seven questions in order:
 
 1. What demand shock could grow faster than consensus expects?
-2. What must physically, operationally, or legally scale for that demand to be met?
+2. What must physically, operationally, or legally scale to meet that demand?
 3. Which supply-chain nodes have the lowest supply elasticity?
-4. Which nodes have long expansion cycles, customer qualification, high capex, low yields, or concentrated suppliers?
-5. Which listed companies own those nodes?
-6. Is the company's exposure large enough to change revenue, margins, or valuation?
-7. What evidence would prove the thesis wrong?
+4. Which nodes face long expansion lags, strict qualification, high capex, low yields, or supplier concentration?
+5. Which listed companies control those nodes?
+6. Is each company's exposure large enough to move consolidated revenue, margins, or valuation?
+7. What concrete evidence would prove the thesis wrong?
 
-Rule of thumb:
-
-> Do not only buy the story. Look for the thing that becomes scarce if the story comes true.
+> Rule of thumb: Do not buy the narrative alone. Find what becomes genuinely scarce if the narrative comes true.
 
 ## Workflow
 
 ### 1. Define the Demand Shock
 
-Identify the demand driver and its expected time horizon.
+Capture four minimum fields before mapping the chain:
 
-Minimum fields:
-
-- End market or technology trend.
-- Demand driver: technology breakthrough, policy, cost curve, regulation, demographics, capex cycle, defense cycle, medical adoption, or consumer adoption.
-- Time horizon: immediate, 6-18 months, 1-3 years, 3-5 years, or longer.
-- Evidence quality: primary filings, official data, industry reports, credible news, or only social/market narrative.
-
-If the request involves current market facts, prices, holdings, filings, policy, earnings, or news, use current sources before making factual claims.
+- **End market / theme** and specific adoption catalyst.
+- **Demand driver** (technology breakthrough, capex cycle, cost curve, policy/regulation, defense, demographics, medical/consumer adoption).
+- **Time horizon** (immediate, 6–18 months, 1–3 years, 3–5+ years).
+- **Starting evidence quality** (primary filings/official statistics vs. industry reports vs. market narrative).
 
 ### 2. Build the Supply-Chain DAG
 
-Represent the industry as a directed acyclic graph, not merely a linear table.
+Model the industry as a **directed acyclic graph (DAG)** rather than a flat list. Default layers:
 
-Default layers:
+1. End demand and applications
+2. Systems / OEMs
+3. Modules and subsystems
+4. Critical components
+5. Materials, specialty chemicals, substrates, and test/process equipment
+6. Infrastructure, power, water, land, and regulatory/certification gates
 
-1. End demand and applications.
-2. System integrators or finished products.
-3. Modules and subsystems.
-4. Critical components.
-5. Materials, process inputs, and test equipment.
-6. Infrastructure, energy, land, water, regulatory approvals, and labor.
-
-Keep drilling upstream until at least one of these appears:
-
-- Material with constrained supply.
-- Specialized equipment with long lead time.
-- Manufacturing process with yield/qualification bottleneck.
-- Certification or regulatory bottleneck.
-- Infrastructure bottleneck.
-- Supplier concentration or single/few-source dependency.
+Drill upstream until concrete physical, qualification, equipment, or single/few-source constraints appear. See [supply-chain-dag.mmd](./assets/supply-chain-dag.mmd) for the structural pattern.
 
 ### 3. Score Bottleneck Nodes
 
-Score every important node from 1 to 5 on these dimensions:
+Score each candidate node from `1` to `5` across eight dimensions using the anchors in [references/framework.md](./references/framework.md):
 
-| Factor | Meaning |
-|---|---|
-| Demand acceleration | How fast downstream demand can grow. |
-| Supply inelasticity | How hard it is to expand supply quickly. |
-| Expansion lag | Time needed to add meaningful capacity. |
-| Supplier concentration | Degree to which supply is controlled by few players. |
-| Qualification difficulty | Customer certification, regulatory approval, or reliability hurdle. |
-| Technical difficulty | Yield, precision, process complexity, or know-how barrier. |
-| Pricing power | Ability to raise prices or sustain margins in shortage. |
-| Capital intensity | Capex burden and financing difficulty. |
-
-Use this normalized score:
+`demand_acceleration` (0.18), `supply_inelasticity` (0.18), `expansion_lag` (0.14), `supplier_concentration` (0.14), `qualification_difficulty` (0.12), `technical_difficulty` (0.10), `pricing_power` (0.08), `capital_intensity` (0.06).
 
 ```text
-Bottleneck Pressure Score, 0-100 =
-100 * (
-  0.18*demand_acceleration +
-  0.18*supply_inelasticity +
-  0.14*expansion_lag +
-  0.14*supplier_concentration +
-  0.12*qualification_difficulty +
-  0.10*technical_difficulty +
-  0.08*pricing_power +
-  0.06*capital_intensity
-) / 5
+Bottleneck Pressure Score (0-100) = round(100 * weighted_sum / 5, 1)
 ```
 
-Interpretation:
+| Score | Rating | Action |
+|---:|---|---|
+| 85.0–100.0 | Severe chokepoint | Priority node for company mapping |
+| 70.0–84.9 | Strong bottleneck | Map to companies and verify exposure |
+| 55.0–69.9 | Moderate bottleneck | Keep only if thesis tightens |
+| 40.0–54.9 | Related / elastic | Usually too competitive |
+| < 40.0 | Not a bottleneck | Exclude from bottleneck thesis |
 
-| Score | Meaning |
-|---:|---|
-| 85-100 | Severe chokepoint candidate. |
-| 70-84 | Strong bottleneck, worth mapping to companies. |
-| 55-69 | Moderate bottleneck; thesis needs more proof. |
-| 40-54 | Related but likely competitive or elastic. |
-| <40 | Not a bottleneck under this framework. |
+Optional deterministic calculation:
+
+```bash
+python3 scripts/score_bottlenecks.py <nodes.csv> --format markdown
+```
 
 ### 4. Map Bottleneck Nodes to Companies
 
-For each high-scoring node, identify companies at three levels:
+For high-scoring nodes (`>= 70.0`), map listed companies across three levels:
 
-| Level | Company type | Serenity relevance |
+| Level | Profile | Typical Trade-off |
 |---|---|---|
-| Level 1 | Obvious leaders and end-market winners | Higher certainty, lower awareness gap. |
-| Level 2 | Critical component/module suppliers | Often attractive if exposure is meaningful. |
-| Level 3 | Materials, equipment, test, infrastructure, and qualification gatekeepers | Most Serenity-like if under-researched and supply-constrained. |
+| Level 1 | Obvious leaders / end-market winners | High certainty, lower awareness gap |
+| Level 2 | Critical component / module suppliers | Strong leverage if segment exposure is material |
+| Level 3 | Materials, equipment, testing, infrastructure, qualification gatekeepers | Most Serenity-like when under-researched and scarce |
 
-Do not treat a company as a candidate merely because it mentions the theme. Require a plausible revenue path.
+Reject companies that merely mention the theme in marketing or investor Q&A without a credible revenue path.
 
 ### 5. Verify Company Exposure
 
-For each company, verify:
+Validate each candidate against [references/evidence-checklist.md](./references/evidence-checklist.md) covering: revenue materiality, named customers/design wins, orders/backlog/utilization, capacity ramp, gross margin/ASP leverage, substitution risk, financial quality, and market awareness/valuation.
 
-- Revenue exposure: how much of revenue can plausibly come from the bottleneck node.
-- Customer evidence: named customers, design wins, supply agreements, certifications, or management commentary.
-- Order evidence: backlog, capacity utilization, capex, shipments, product mix, or contracted volumes.
-- Margin evidence: gross margin, ASP, product mix, or operating leverage.
-- Competitive evidence: alternatives, substitution risk, and ability of customers to dual-source.
-- Financial quality: cash flow, leverage, dilution risk, profitability, and inventory risk.
-- Market awareness: analyst coverage, market cap, volume, narrative saturation, and valuation.
-
-Use `references/evidence-checklist.md` for a stricter evidence hierarchy.
+Map verification strength directly to `evidence_quality` (`5–4 = High`, `3 = Medium`, `2 = Low`, `1 = Unverified`). Never assert a customer-supplier link unless backed by a cited source; otherwise label it explicitly as unverified inference.
 
 ### 6. Score Company Opportunity
 
-After node scoring, score each company from 1 to 5:
+Convert the matched node score linearly to `node_quality_scaled_1_to_5 = clamp(bottleneck_pressure_score / 20, 1.0, 5.0)`, then score each company (`1–5` per factor, `0–25` for `risk_penalty` per [references/risk-controls.md](./references/risk-controls.md)):
 
-| Factor | Meaning |
-|---|---|
-| Node quality | Bottleneck Pressure Score of the node it maps to. |
-| Revenue exposure | Related revenue as a share of the business. |
-| Evidence quality | Strength of filings, orders, customers, and product data. |
-| Awareness gap | How under-recognized the market appears to be. |
-| Operating leverage | Ability to convert revenue growth to profit growth. |
-| Financial quality | Balance sheet, cash flow, dilution, and execution quality. |
-| Liquidity fit | Whether liquidity matches the user's risk preference. |
-
-Suggested formula:
+`node_quality_scaled_1_to_5` (0.25), `revenue_exposure` (0.20), `evidence_quality` (0.18), `awareness_gap` (0.14), `operating_leverage` (0.10), `financial_quality` (0.08), `liquidity_fit` (0.05).
 
 ```text
-Company Opportunity Score, 0-100 =
-100 * (
-  0.25*node_quality_scaled_1_to_5 +
-  0.20*revenue_exposure +
-  0.18*evidence_quality +
-  0.14*awareness_gap +
-  0.10*operating_leverage +
-  0.08*financial_quality +
-  0.05*liquidity_fit
-) / 5
-- risk_penalty
+Company Opportunity Score (0-100) = round(max(0, 100 * weighted_sum / 5 - risk_penalty), 1)
 ```
 
-Risk penalty is 0-25 points based on overvaluation, hype, customer concentration, weak finances, governance, regulatory risk, and lack of verifiable exposure.
+Unified candidate tiers (used identically across reports and scripts):
+
+| Score | Tier | Requirement & Meaning |
+|---:|---|---|
+| 75.0–100.0 | **Tier A** — High-conviction candidate | Requires `evidence_quality >= 3` (if `< 3`, cap at Tier B) |
+| 60.0–74.9 | **Tier B** — Watchlist candidate | Strong node; company evidence, exposure, or valuation needs work |
+| 45.0–59.9 | **Tier C** — Speculative / crowded | Real link, but weak materiality, thin proof, or fully priced |
+| < 45.0 | **Exclude** | Concept-only, immaterial exposure, or unmitigated red flags |
+
+Optional deterministic calculation chained directly from bottleneck scores:
+
+```bash
+python3 scripts/score_companies.py <companies.csv> --bottlenecks <nodes.csv> --format markdown
+```
 
 ### 7. Produce the Output
 
-A complete answer should include:
+Structure the final report using [references/output-templates.md](./references/output-templates.md):
 
-1. The demand shock thesis.
-2. A supply-chain map or DAG-style table.
-3. Bottleneck ranking with scores and reasons.
-4. Company mapping by bottleneck node.
-5. Candidate segmentation: high-confidence, watchlist, speculative, exclude.
-6. Evidence table and source quality.
-7. Key risks and disconfirmation signals.
-8. Follow-up indicators to monitor.
+1. Demand shock thesis (with explicit non-advice framing)
+2. Supply-chain DAG (table or Mermaid)
+3. Ranked bottleneck nodes with scores and scarcity drivers
+4. Company mapping and evidence table (with source quality tags)
+5. Unified Tier A / B / C / Exclude summary
+6. Key risks, red flags, and **disconfirmation signals**
+7. Concrete follow-up indicators to monitor
 
-Use `references/output-templates.md` for tables.
+## Pre-Delivery Self-Check
 
-## Required Research Guardrails
+Before finalizing an investment research output, verify every item:
 
-- If the user asks for current stocks, prices, holdings, filings, regulation, earnings, or news, verify with current sources.
-- Cite primary filings, exchange disclosures, investor presentations, earnings transcripts, regulatory documents, official statistics, and reputable financial media wherever possible.
-- Separate facts from inference. Label inference clearly.
-- Avoid unsupported claims that a company is a supplier to a specific customer unless sourced.
-- Avoid saying a stock is a buy/sell. Say "research candidate", "watchlist candidate", or "does not yet meet the evidence threshold".
-- Always include a "what would disconfirm this thesis" section for investment outputs.
-- For small-cap or illiquid names, warn about volatility, liquidity, promotional risk, and fragile evidence.
-- If a requested screen uses a price threshold, market cap, exchange, or board filter, treat the result as date-sensitive and verify with current market data.
-
-## Common Red Flags
-
-Reject or downgrade candidates with these traits:
-
-- Thematic mention only, with no meaningful revenue exposure.
-- Business line too small to affect consolidated earnings.
-- No customer, order, product, capacity, or margin evidence.
-- A bottleneck node with many interchangeable suppliers.
-- Strong theme but already fully priced by valuation and consensus.
-- Social-media-driven narrative with no primary-source confirmation.
-- Capex plans that create future oversupply.
-- Customer concentration that creates cliff risk.
-- Poor balance sheet, repeated dilution, or weak cash conversion.
+- [ ] Current market/company claims are backed by fresh cited sources (or explicitly flagged as unverified/date-sensitive).
+- [ ] Facts are cleanly separated from analytical inference.
+- [ ] No buy/sell/hold recommendations or guaranteed return language appear.
+- [ ] Candidate tiers follow the unified Tier A / B / C / Exclude rubric and respect the `evidence_quality >= 3` gate for Tier A.
+- [ ] Small-cap or illiquid candidates include explicit volatility, liquidity, and evidence-fragility warnings.
+- [ ] Concrete disconfirmation signals and monitoring indicators are included.
 
 ## File References
 
-Use these files only when needed:
+Load only what is needed for the current task:
 
-- `references/framework.md` — detailed research process and scoring definitions.
-- `references/evidence-checklist.md` — evidence hierarchy and company verification checklist.
-- `references/output-templates.md` — tables for reports, screens, and watchlists.
-- `references/risk-controls.md` — risk filters, disconfirmation signals, and compliance guardrails.
-- `examples/ai-infrastructure-example.md` — example output for AI infrastructure.
-- `examples/robotics-example.md` — example output for humanoid robotics.
-- `scripts/score_bottlenecks.py` — calculate bottleneck scores from CSV.
-- `scripts/score_companies.py` — calculate company opportunity scores from CSV.
-- `scripts/validate_skill.py` — validate basic Agent Skills frontmatter conventions.
+- [references/framework.md](./references/framework.md) — 1–5 scoring anchors for bottleneck and company factors, DAG layers, and chokepoint diagnostic questions.
+- [references/evidence-checklist.md](./references/evidence-checklist.md) — Source hierarchy, cross-market filing equivalents, verification table, and confidence mapping.
+- [references/output-templates.md](./references/output-templates.md) — Standard Markdown report, watchlist, tiering, and monitoring templates.
+- [references/risk-controls.md](./references/risk-controls.md) — Quantified 0–25 risk-penalty rubric, disqualifying red flags, and disconfirmation examples.
+- [examples/ai-infrastructure-example.md](./examples/ai-infrastructure-example.md) — Complete end-to-end worked example (illustrative archetypes).
+- [examples/robotics-example.md](./examples/robotics-example.md) — Structured humanoid robotics bottleneck walkthrough.
+- [examples/example-prompts.md](./examples/example-prompts.md) — Reusable prompt patterns.
+- [scripts/score_bottlenecks.py](./scripts/score_bottlenecks.py) — Deterministic CSV/Markdown bottleneck scorer.
+- [scripts/score_companies.py](./scripts/score_companies.py) — Deterministic CSV/Markdown company scorer with `--bottlenecks` linkage.
+- [scripts/validate_skill.py](./scripts/validate_skill.py) — Skill folder and reference integrity validator.

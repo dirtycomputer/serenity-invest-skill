@@ -1,4 +1,5 @@
 company,ticker,node,node_quality_scaled_1_to_5,revenue_exposure,evidence_quality,awareness_gap,operating_leverage,financial_quality,liquidity_fit,risk_penalty,notes
-Example Hidden Supplier,EHS,Advanced packaging materials,5,4,4,5,4,4,3,5,Illustrative upstream supplier with material bottleneck exposure
-Example Obvious Leader,EOL,HBM memory,5,5,4,2,4,4,5,10,Illustrative well-known supplier with strong exposure but less awareness gap
-Example Concept Stock,ECS,AI application software,2,1,2,4,2,2,4,12,Illustrative low-conviction idea with weak bottleneck linkage
+Example Hidden Supplier,EHS,Advanced packaging,4.92,4,4,5,4,4,3,5,Illustrative Level 3 upstream material/equipment supplier with verified exposure and low coverage
+Example Obvious Leader,EOL,HBM memory,4.88,5,4,2,4,4,5,10,Illustrative Level 1/2 leader with high certainty but crowded consensus expectations
+Example Early Optical Vendor,EOV,Optical interconnect components,4.08,3,2,4,3,3,3,10,Illustrative Level 2 component vendor awaiting customer qualification and volume ramp
+Example Concept Stock,ECS,AI application software,1.90,1,2,4,2,2,4,12,Illustrative thematic stock with minimal bottleneck linkage and narrative-only exposure

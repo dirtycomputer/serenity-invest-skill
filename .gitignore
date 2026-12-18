@@ -4,7 +4,8 @@ __pycache__/
 .venv/
 venv/
 
-# Generated outputs
+# Packaging and generated outputs
+dist/
 *_scores.csv
 !assets/sample_company_scores.csv
 *.tmp
